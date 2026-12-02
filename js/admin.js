@@ -313,14 +313,14 @@
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function today(tz) { var d = new Date(Date.now() + tz * 3600000); return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()); }
   function curSky() { return ST && C.skyOk(ST.sky) ? ST.sky : C.EVENT; }
-  function sendSky(date) { // the place is always 오송: across Korea the sky differs by at most ~4° of latitude
+  function sendSky(date) { // the place is fixed (central Korea): across Korea the sky differs by at most ~4° of latitude
     var p = C.PLACES.osong;
     if (date === C.EVENT.date) cmd('sky', {});
     else cmd('sky', { date: date, place: 'osong', name: p.name, lat: p.lat, lon: p.lon, tz: p.tz });
   }
   function renderSky() {
     var k = curSky(), d = k.date.split('-');
-    $('hWhere').textContent = +d[0] + '. ' + +d[1] + '. ' + +d[2] + ' · ' + (k.name || (C.PLACES[k.place] || C.PLACES.osong).name) + (curStory() && !ST.story.sky ? '  (이야기는 관측회 날 하늘로 진행 중)' : '');
+    $('hWhere').textContent = +d[0] + '. ' + +d[1] + '. ' + +d[2] + (curStory() && !ST.story.sky ? '  (이야기는 기본 날짜 하늘로 진행 중)' : '');
     if (document.activeElement !== $('hDate')) $('hDate').value = k.date;
     $('hSkyToday').setAttribute('aria-pressed', k.date === today(k.tz) ? 'true' : 'false');
   }
@@ -468,7 +468,7 @@
     $('sSkyEvent').setAttribute('aria-pressed', storyHost ? 'false' : 'true');
     $('sSkyHost').setAttribute('aria-pressed', storyHost ? 'true' : 'false');
     var hostSky = ST && C.skyOk(ST.sky) ? ST.sky : null, d = hostSky ? hostSky.date.split('-') : null;
-    $('sSkyHost').textContent = '고른 날짜' + (d ? ' (' + +d[1] + '/' + +d[2] + ')' : ' (지금은 관측회 날)');
+    $('sSkyHost').textContent = '고른 날짜' + (d ? ' (' + +d[1] + '/' + +d[2] + ')' : ' (지금은 기본 날짜)');
   }
   function setStoryHost(v) {
     storyHost = v; try { localStorage.setItem('osong-storysky', v ? 'host' : 'event'); } catch (e) {}

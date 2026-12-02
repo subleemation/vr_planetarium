@@ -2000,8 +2000,8 @@
   // ---- date & place (shown only; the presenter picks them) ----
   function renderSkyWhere() {
     var shown = activeSky() || C.EVENT, d = shown.date.split('-');
-    $('skyWhere').textContent = +d[0] + '. ' + +d[1] + '. ' + +d[2] + ' · ' + (shown.name || (C.PLACES[shown.place] || C.PLACES.osong).name);
-    $('skyLock').textContent = STORY.ev && !(SYNC.story && SYNC.story.sky) ? '이야기는 관측회 날(2026년 11월 1일) 오송 하늘로 진행돼요.' : SYNC.has && SYNC.sky ? '진행자가 고른 날짜예요.' : '다른 날짜는 진행자 화면에서 고를 수 있어요.';
+    $('skyWhere').textContent = +d[0] + '. ' + +d[1] + '. ' + +d[2];
+    $('skyLock').textContent = STORY.ev && !(SYNC.story && SYNC.story.sky) ? '이야기는 기본 날짜(2026년 11월 1일) 하늘로 진행돼요.' : SYNC.has && SYNC.sky ? '진행자가 고른 날짜예요.' : '다른 날짜는 진행자 화면에서 고를 수 있어요.';
     canvas.setAttribute('aria-label', $('skyWhere').textContent + ' 저녁 밤하늘');
   }
   renderSkyWhere();
