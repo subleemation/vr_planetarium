@@ -313,24 +313,19 @@
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function today(tz) { var d = new Date(Date.now() + tz * 3600000); return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()); }
   function curSky() { return ST && C.skyOk(ST.sky) ? ST.sky : C.EVENT; }
-  function sendSky(date, place) {
-    var cur = curSky(); date = date || cur.date; place = place || cur.place || 'osong';
-    var p = C.PLACES[place] || C.PLACES.osong;
-    if (date === C.EVENT.date && place === 'osong') cmd('sky', {});
-    else cmd('sky', { date: date, place: place, name: p.name, lat: p.lat, lon: p.lon, tz: p.tz });
+  function sendSky(date) { // the place is always 오송: across Korea the sky differs by at most ~4° of latitude
+    var p = C.PLACES.osong;
+    if (date === C.EVENT.date) cmd('sky', {});
+    else cmd('sky', { date: date, place: 'osong', name: p.name, lat: p.lat, lon: p.lon, tz: p.tz });
   }
   function renderSky() {
     var k = curSky(), d = k.date.split('-');
     $('hWhere').textContent = +d[0] + '. ' + +d[1] + '. ' + +d[2] + ' · ' + (k.name || (C.PLACES[k.place] || C.PLACES.osong).name) + (curStory() && !ST.story.sky ? '  (이야기는 관측회 날 하늘로 진행 중)' : '');
     if (document.activeElement !== $('hDate')) $('hDate').value = k.date;
-    document.querySelectorAll('[data-hplace]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-hplace') === (k.place || 'osong') ? 'true' : 'false'); });
-    $('hSkyEvent').setAttribute('aria-pressed', k.date === C.EVENT.date ? 'true' : 'false');
-    $('hSkyToday').setAttribute('aria-pressed', k.date !== C.EVENT.date && k.date === today(k.tz) ? 'true' : 'false');
+    $('hSkyToday').setAttribute('aria-pressed', k.date === today(k.tz) ? 'true' : 'false');
   }
-  document.querySelectorAll('[data-hplace]').forEach(function (b) { b.addEventListener('click', function () { sendSky(null, b.getAttribute('data-hplace')); }); });
-  $('hSkyEvent').addEventListener('click', function () { sendSky(C.EVENT.date, null); });
-  $('hSkyToday').addEventListener('click', function () { sendSky(today(curSky().tz), null); });
-  $('hDate').addEventListener('change', function () { if (/^\d{4}-\d{2}-\d{2}$/.test(this.value)) sendSky(this.value, null); });
+  $('hSkyToday').addEventListener('click', function () { sendSky(today(curSky().tz)); });
+  $('hDate').addEventListener('change', function () { if (/^\d{4}-\d{2}-\d{2}$/.test(this.value)) sendSky(this.value); });
 
   // ---- opening film (체험 시작) ----
   // same timeline numbers as the phones (sky_app.js INTRO), used here only to show what the phones are doing
