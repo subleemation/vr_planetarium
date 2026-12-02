@@ -150,11 +150,11 @@
     yaw: 150, pitch: 30, zoomFov: 75,
     sensor: false, sensorSeen: false, absolute: false, headingOffset: 0, compassDone: false,
     devQ: null, cam: null,
-    sky: null // this phone's own date/place choice (null = the event night)
+    sky: null // date/place is the presenter's to choose; a phone on its own shows the event night
   };
   try {
     var saved = JSON.parse(localStorage.getItem('osong-vr-settings') || 'null');
-    if (saved) { if (C.skyOk(saved.sky)) st.sky = saved.sky; st.ipdAdj = saved.ipdAdj || 0; st.warp = saved.warp != null ? saved.warp : 0.3; st.fov = saved.fov || 95; st.headingOffset = saved.headingOffset || 0; }
+    if (saved) { st.ipdAdj = saved.ipdAdj || 0; st.warp = saved.warp != null ? saved.warp : 0.3; st.fov = saved.fov || 95; st.headingOffset = saved.headingOffset || 0; }
   } catch (e) {}
   function saveSettings() {
     try { localStorage.setItem('osong-vr-settings', JSON.stringify({ sky: st.sky, ipdAdj: st.ipdAdj, warp: st.warp, fov: st.fov, headingOffset: st.headingOffset })); } catch (e) {}
@@ -1997,45 +1997,13 @@
     });
   }
   chipGroup('speed', function (v) { st.speed = +v; });
-  // ---- date & place ----
-  function pad2(n) { return (n < 10 ? '0' : '') + n; }
-  function localDate(tz) { var d = new Date(Date.now() + tz * 3600000); return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()); }
-  function pickSky(date, place) {
-    var cur = st.sky || C.EVENT, p;
-    date = date || cur.date; place = place || cur.place || 'osong';
-    if (place === 'here') {
-      if (cur.place === 'here') p = { name: '내 위치', lat: cur.lat, lon: cur.lon, tz: cur.tz };
-      else { locateMe(date); return; }
-    } else p = C.PLACES[place] || C.PLACES.osong;
-    var k = { date: date, place: place, name: p.name, lat: p.lat, lon: p.lon, tz: p.tz };
-    st.sky = date === C.EVENT.date && place === 'osong' ? null : k;
-    saveSettings(); renderSkyWhere();
-  }
-  function locateMe(date) {
-    if (!navigator.geolocation) { note('이 브라우저는 위치를 알려 주지 않아요.'); return; }
-    $('skyWhere').textContent = '위치를 찾는 중…';
-    navigator.geolocation.getCurrentPosition(function (pos) {
-      st.sky = { date: date, place: 'here', name: '내 위치', lat: Math.round(pos.coords.latitude * 1000) / 1000, lon: Math.round(pos.coords.longitude * 1000) / 1000, tz: -new Date().getTimezoneOffset() / 60 };
-      saveSettings(); renderSkyWhere();
-    }, function () { note('위치를 가져오지 못했어요. 위치 권한을 허용하거나 다른 장소를 골라 주세요.'); renderSkyWhere(); }, { timeout: 10000, maximumAge: 600000 });
-  }
+  // ---- date & place (shown only; the presenter picks them) ----
   function renderSkyWhere() {
-    var shown = activeSky() || C.EVENT, mine = st.sky || C.EVENT, locked = !!(SYNC.has && SYNC.sky) || !!STORY.ev;
-    var d = shown.date.split('-');
-    $('skyWhere').textContent = +d[0] + '. ' + +d[1] + '. ' + +d[2] + ' · ' + (shown.name || (C.PLACES[shown.place] || C.PLACES.osong).name);
-    $('skyEvent').setAttribute('aria-pressed', mine.date === C.EVENT.date ? 'true' : 'false');
-    $('skyToday').setAttribute('aria-pressed', mine.date !== C.EVENT.date && mine.date === localDate(mine.tz) ? 'true' : 'false');
-    if (document.activeElement !== $('skyDate')) $('skyDate').value = mine.date;
-    document.querySelectorAll('[data-place]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-place') === (mine.place || 'osong') ? 'true' : 'false'); });
-    $('skyLock').hidden = !locked;
-    $('skyLock').textContent = STORY.ev ? '이야기는 관측회 날(2026년 11월 1일) 오송 하늘로 진행돼요.' : '진행자가 고른 날짜와 장소를 보여 주고 있어요.';
-    document.querySelectorAll('#hTime .chips').forEach(function (c) { c.classList.toggle('locked', locked); });
+    var shown = activeSky() || C.EVENT, d = shown.date.split('-');
+    $('skyWhere').textContent = +d[0] + '. ' + +d[1] + '. ' + +d[2];
+    $('skyLock').textContent = STORY.ev && !(SYNC.story && SYNC.story.sky) ? '이야기는 기본 날짜(2026년 11월 1일) 하늘로 진행돼요.' : SYNC.has && SYNC.sky ? '진행자가 고른 날짜예요.' : '다른 날짜는 진행자 화면에서 고를 수 있어요.';
     canvas.setAttribute('aria-label', $('skyWhere').textContent + ' 저녁 밤하늘');
   }
-  $('skyEvent').addEventListener('click', function () { pickSky(C.EVENT.date, null); });
-  $('skyToday').addEventListener('click', function () { pickSky(localDate((st.sky || C.EVENT).tz), null); });
-  $('skyDate').addEventListener('change', function () { if (/^\d{4}-\d{2}-\d{2}$/.test(this.value)) pickSky(this.value, null); });
-  document.querySelectorAll('[data-place]').forEach(function (b) { b.addEventListener('click', function () { pickSky(null, b.getAttribute('data-place')); }); });
   renderSkyWhere();
   chipGroup('lim', function (v) { st.lim = +v; });
   document.querySelectorAll('[data-opt]').forEach(function (ch) {

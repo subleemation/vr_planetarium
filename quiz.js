@@ -5,7 +5,7 @@
 //                  ast: 별 몇 개로 만든 모양(GSq = 가을의 대사각형) — 모양 안쪽을 바라보면 정답
 window.QUIZZES = [
   { id: 'polaris', type: 'find', q: '북극성을 찾아 2초 동안 바라보세요', target: { kind: 'star', id: '북극성', name: '북극성' },
-    ex: '북쪽 하늘, 지평선에서 주먹 네 개(약 37°) 높이에 있어요. 오송의 위도와 거의 같은 높이예요.' },
+    ex: '북쪽 하늘, 지평선에서 주먹 네 개(약 37°) 높이에 있어요. 우리나라의 위도(약 33~38°)와 거의 같은 높이예요.' },
   { id: 'cas', type: 'find', q: 'W 모양 카시오페이아자리를 찾아보세요', target: { kind: 'cons', id: 'Cas', name: '카시오페이아자리' },
     ex: '북동쪽 높은 곳의 W(또는 M) 모양이에요. 북극성을 찾을 때 길잡이가 돼요.' },
   { id: 'saturn', type: 'find', q: '오늘의 주인공, 토성을 찾아보세요', target: { kind: 'body', id: 'Saturn', name: '토성' },
